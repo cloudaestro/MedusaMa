@@ -21,7 +21,21 @@ type ShippingProps = {
   availableShippingMethods: HttpTypes.StoreCartShippingOption[] | null
 }
 
-function formatAddress(address: HttpTypes.StoreCartAddress) {
+type ShippingOptionWithServiceZone = HttpTypes.StoreCartShippingOption & {
+  service_zone?: {
+    fulfillment_set?: {
+      type?: string
+      location?: {
+        address?: HttpTypes.StoreCartAddress
+      }
+    }
+  }
+}
+
+const getFulfillmentSet = (option: HttpTypes.StoreCartShippingOption) =>
+  (option as ShippingOptionWithServiceZone).service_zone?.fulfillment_set
+
+function formatAddress(address?: HttpTypes.StoreCartAddress | null) {
   if (!address) {
     return ""
   }
@@ -71,11 +85,11 @@ const Shipping: React.FC<ShippingProps> = ({
   const isOpen = searchParams.get("step") === "delivery"
 
   const _shippingMethods = availableShippingMethods?.filter(
-    (sm) => sm.service_zone?.fulfillment_set?.type !== "pickup"
+    (sm) => getFulfillmentSet(sm)?.type !== "pickup"
   )
 
   const _pickupMethods = availableShippingMethods?.filter(
-    (sm) => sm.service_zone?.fulfillment_set?.type === "pickup"
+    (sm) => getFulfillmentSet(sm)?.type === "pickup"
   )
 
   const hasPickupOptions = !!_pickupMethods?.length
@@ -342,8 +356,7 @@ const Shipping: React.FC<ShippingProps> = ({
                               </span>
                               <span className="text-base-regular text-ui-fg-muted">
                                 {formatAddress(
-                                  option.service_zone?.fulfillment_set?.location
-                                    ?.address
+                                  getFulfillmentSet(option)?.location?.address
                                 )}
                               </span>
                             </div>

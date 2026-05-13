@@ -1,0 +1,21 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "medusama-storefront",
+  "account_id": "e4d15ae5589bfb4a3d9229b63624f6ca",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-05-13",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "observability": {
+    "enabled": true
+  },
+  "workers_dev": true,
+  "vars": {
+    "NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY": "pk_f8432664817b86fb0980c7ffe9916d90a15a1bc4064eaef79df63931d2d75eff",
+    "NEXT_PUBLIC_DEFAULT_REGION": "us",
+    "NEXT_PUBLIC_BASE_URL": "https://medusama-storefront.just4myacademic.workers.dev"
+  }
+}

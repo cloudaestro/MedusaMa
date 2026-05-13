@@ -20,7 +20,7 @@ type ProductActionsProps = {
 }
 
 const optionsAsKeymap = (
-  variantOptions: HttpTypes.StoreProductVariant["options"]
+  variantOptions: HttpTypes.StoreProductVariant["options"] | undefined
 ) => {
   return variantOptions?.reduce((acc: Record<string, string>, varopt: any) => {
     acc[varopt.option_id] = varopt.value
@@ -47,6 +47,21 @@ export default function ProductActions({
       setOptions(variantOptions ?? {})
     }
   }, [product.variants])
+
+  useEffect(() => {
+    const variantId = searchParams.get("v_id")
+
+    if (!variantId || !product.variants?.length) {
+      return
+    }
+
+    const variant = product.variants.find((v) => v.id === variantId)
+    const variantOptions = optionsAsKeymap(variant?.options)
+
+    if (variantOptions) {
+      setOptions(variantOptions)
+    }
+  }, [product.variants, searchParams])
 
   const selectedVariant = useMemo(() => {
     if (!product.variants || product.variants.length === 0) {
@@ -79,6 +94,14 @@ export default function ProductActions({
     const params = new URLSearchParams(searchParams.toString())
     const value = isValidVariant ? selectedVariant?.id : null
 
+    if (
+      params.get("v_id") &&
+      !selectedVariant &&
+      Object.keys(options).length === 0
+    ) {
+      return
+    }
+
     if (params.get("v_id") === value) {
       return
     }
@@ -90,7 +113,7 @@ export default function ProductActions({
     }
 
     router.replace(pathname + "?" + params.toString())
-  }, [selectedVariant, isValidVariant])
+  }, [selectedVariant, isValidVariant, options, searchParams])
 
   // check if the selected variant is in stock
   const inStock = useMemo(() => {
@@ -176,9 +199,9 @@ export default function ProductActions({
           isLoading={isAdding}
           data-testid="add-product-button"
         >
-          {!selectedVariant && !options
+          {!selectedVariant || !isValidVariant
             ? "Select variant"
-            : !inStock || !isValidVariant
+            : !inStock
             ? "Out of stock"
             : "Add to cart"}
         </Button>
